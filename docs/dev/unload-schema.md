@@ -21,6 +21,9 @@ dbt run-operation run_unload_schema --args \
   '{"schema_name": "mart", "s3_bucket_path": "", "iam_role_arn": ""}'
 ```
 
+The Parquet is unloaded with `CLEANPATH`, which deletes a table's earlier files, so `iam_role_arn` needs `s3:DeleteObject`
+under `<s3_bucket_path>/parquet/`. The CSV is overwritten, and read through each table's manifest.
+
 ## Onboarding
 
 To call the stored procedure manually from the Redshift Query Editor, see
