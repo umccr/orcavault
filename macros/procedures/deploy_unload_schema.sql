@@ -32,10 +32,11 @@
               AND table_type = 'BASE TABLE'
         LOOP
             -- 3. PARQUET Unload syntax
+            -- CLEANPATH deletes the table's earlier files, which the crawler would otherwise still read.
             v_sql_parquet := 'UNLOAD (''SELECT * FROM ' || quote_ident(p_schema_name) || '.' || quote_ident(rec.table_name) || ''') ' ||
                              'TO ''' || s3_bucket_path || '/parquet/' || p_schema_name || '/' || rec.table_name || '/'' ' ||
                              'IAM_ROLE ''' || iam_role_arn || ''' ' ||
-                             'FORMAT PARQUET ALLOWOVERWRITE;';
+                             'FORMAT PARQUET CLEANPATH;';
 
             RAISE INFO 'Unloading %.% to Parquet (Snappy)...', p_schema_name, rec.table_name;
             EXECUTE v_sql_parquet;
