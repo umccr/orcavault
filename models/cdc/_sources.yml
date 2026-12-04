@@ -8,6 +8,11 @@ sources:
       - name: sequence_run_manager_comment
         # This is the DMS source table a model depends on. It has a position in `ops.cdc_watermark` and
         # is tagged with the `cdc` tag which is required for updating positions.
+        #
+        # DMS keeps rows under YYYY/MM/DD directories by commit date, which Glue catalogues as
+        # `partition_0`, `partition_1` and `partition_2`. Incremental reads use these to skip the
+        # dates before the window. A table that Glue doesn't partition should use
+        # `config: {tags: [cdc], meta: {cdc_partitioned: false}}` instead of this anchor.
         <<: &cdc_table
           config:
             tags: [cdc]
@@ -80,8 +85,4 @@ sources:
     tables:
       - name: s3_crawl
       - name: s3_object
-        # The filemanager also has a partition expression, so it can't use the `cdc_table` anchor.
-        config:
-          tags: [cdc]
-          meta:
-            cdc_partition_expression: partition_0 || partition_1 || partition_2
+        <<: *cdc_table

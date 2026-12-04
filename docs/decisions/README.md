@@ -48,3 +48,4 @@ Status values: Proposed, Accepted, Superseded by NNNN.
 | 0003 | [CDC watermark table, one row per source table](0003-cdc-watermark-per-source-table.md) | Accepted |
 | 0004 | [CDC deletes: keep in the raw vault, end in the business vault](0004-cdc-deletes-close-in-business-vault.md) | Accepted |
 | 0005 | [Full refresh by layer](0005-full-refresh-by-layer.md) | Accepted |
+| 0006 | [Skip CDC date partitions before the window](0006-cdc-partition-pruning.md) | Accepted |

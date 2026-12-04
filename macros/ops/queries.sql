@@ -57,6 +57,26 @@
     {{ return(selected) }}
 {% endmacro %}
 
+{% macro cdc_partition_dates() %}
+    {#-
+
+    For every CDC table, this looks up the earliest date partition to read, which is the day
+    before its `position`. It returns a dict with keys of a table's `source_id`, and the date as a
+    `YYYYMMDD` string.. A table with a null `position` gets `''`, which means read every partition.
+
+    -#}
+
+    {% set select_partition_dates %}
+        select source_id, {{ cdc_partition_date('position') }} from ops.cdc_watermark
+    {% endset %}
+    {% set partition_dates = {} %}
+    {% for row in adapter.execute(select_partition_dates, auto_begin=false, fetch=true)[1].rows %}
+        {% do partition_dates.update({row[0]: row[1] or ''}) %}
+    {% endfor %}
+
+    {{ return(partition_dates) }}
+{% endmacro %}
+
 {% macro update_source_pending() %}
     {#-
 
@@ -110,6 +130,8 @@
         {{ return('') }}
     {% endif %}
 
+    {% set partition_dates = cdc_partition_dates() %}
+
     {#- Then it is updated with the pending position, which is the newest visible commit. There is no margin
         here, so a table that stops receiving commits still has its last commits read. -#}
     {% set update_pending %}
@@ -121,16 +143,9 @@
             {%- for cdc_source in selected %}
                 {%- set node = cdc_source.node %}
                 {%- set source_id = node.source_name ~ '.' ~ node.name %}
-                {%- set partition_expression = node.meta.get('cdc_partition_expression') %}
-                {%- set position = cdc_watermark_value(node.source_name, node.name, 'position') %}
                 select '{{ source_id }}' as source_id, cast(max(_dms_cdc_timestamp) as timestamp) as newest
                 from {{ node.relation_name }}
-                {%- if partition_expression %}
-                    where {{ partition_expression }} >= coalesce(
-                        to_char(dateadd(day, -1, cast({{ position }} as timestamp)), 'YYYYMMDD'),
-                        '00000000'
-                    )
-                {%- endif %}
+                where {{ cdc_partition_bound(node.source_name, node.name, partition_date=partition_dates.get(source_id, '')) }}
 
                 {%- if not loop.last %}
                     union all
