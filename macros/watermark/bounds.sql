@@ -59,6 +59,53 @@
 {%- endmacro %}
 
 
+{% macro cdc_partition_date(position_expression) -%}
+    {#-
+
+    Get the YYYYMMDD date partition of the day before `position_expression`. Passing null means every partition.
+
+    -#}
+
+    to_char(dateadd(day, -1, cast({{ position_expression }} as timestamp)), 'YYYYMMDD')
+{%- endmacro %}
+
+
+{% macro cdc_partition_bound(source_name, table_name, partition_date=none) -%}
+    {#-
+
+    This skips the date partitions of a CDC table that are before the specified window.
+    The date is looked up when the model is rendered and written into the SQL as a constant,
+    e.g. using `partition_0 || partition_1 || partition_2 >= '20261004'`. `partition_date`
+    can be used if you already have the date, `''` means no bound, and `none` means look it up.
+
+    Every CDC table is partitioned like this, since Glue sets the YYYY/MM/DD format. A source can
+    set `meta: {cdc_partitioned: false}` to skip this.
+
+    -#}
+
+    {%- if not execute -%}
+        {{ return('true') }}
+    {%- endif -%}
+
+    {%- set node = graph.get('sources', {}).get('source.' ~ project_name ~ '.' ~ source_name ~ '.' ~ table_name) -%}
+    {%- if node and (node.meta or {}).get('cdc_partitioned') == false -%}
+        {{ return('true') }}
+    {%- endif -%}
+
+    {%- if partition_date is none -%}
+        {# This resolves the query returned from cdc_watermark_value into a constant string. #}
+        {%- set position = cdc_watermark_value(source_name, table_name, 'position') -%}
+        {%- set result = run_query('select ' ~ cdc_partition_date(position)) -%}
+        {%- set partition_date = result.rows[0][0] if result.rows else none -%}
+    {%- endif -%}
+    {%- if not partition_date -%}
+        {{ return('true') }}
+    {%- endif -%}
+
+    (partition_0 || partition_1 || partition_2 >= '{{ partition_date }}')
+{%- endmacro %}
+
+
 {% macro cdc_bound(source_name, table_name, change_expression='_dms_cdc_timestamp') -%}
     {#-
 
@@ -67,7 +114,8 @@
 
     -#}
     {%- if is_incremental() -%}
-        {{ cdc_window(source_name, table_name, change_expression) }}
+        ({{ cdc_partition_bound(source_name, table_name) }}
+            and {{ cdc_window(source_name, table_name, change_expression) }})
     {%- else -%}
         {{ cdc_upper_bound(source_name, table_name, change_expression) }}
     {%- endif -%}

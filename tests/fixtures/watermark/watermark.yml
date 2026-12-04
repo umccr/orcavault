@@ -78,6 +78,51 @@ unit_tests:
         - {bucket: bucket, key: today}
         - {bucket: bucket, key: previous_day}
 
+  - name: window_reads_day_before_position
+    description: >
+      Tests that an incremental read skips the date partitions before the day before `position`.
+    model: sat_library_mm
+    overrides:
+      macros:
+        is_incremental: true
+      vars:
+        cdc_watermark_overrides:
+          orcabus_metadata_manager.app_library: *window
+    given:
+      - input: source('orcabus_metadata_manager', 'app_library')
+        format: sql
+        fixture: partition_day_before__app_library
+      - input: this
+        format: sql
+        fixture: partition_day_before__this
+    expect:
+      rows:
+        - {orcabus_id: lib_today}
+        - {orcabus_id: lib_previous_day}
+
+  - name: window_no_position_reads_every_partition
+    description: >
+      Tests that an incremental load reads all rows if the table has no `position` yet.
+    model: sat_library_mm
+    overrides:
+      macros:
+        is_incremental: true
+      vars:
+        cdc_watermark_overrides:
+          orcabus_metadata_manager.app_library: {position: null, pending: '2026-10-05 01:00'}
+    given:
+      - input: source('orcabus_metadata_manager', 'app_library')
+        format: sql
+        fixture: partition_day_before__app_library
+      - input: this
+        format: sql
+        fixture: partition_day_before__this
+    expect:
+      rows:
+        - {orcabus_id: lib_today}
+        - {orcabus_id: lib_previous_day}
+        - {orcabus_id: lib_two_days_back}
+
   - name: full_refresh_stops_at_pending
     description: >
       Tests that a full refresh reads everything before the window and nothing after `pending`, from both the
