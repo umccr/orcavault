@@ -22,9 +22,14 @@ select distinct
     partition_2 as partition_day
 from {{ cdc_source.relation }}
 where not coalesce(
-    regexp_instr(partition_0, '^[0-9]{4}$') > 0 and
-    regexp_instr(partition_1, '^[0-9]{2}$') > 0 and
-    regexp_instr(partition_2, '^[0-9]{2}$') > 0,
+    case
+        when regexp_instr(partition_0, '^[0-9]{4}$') > 0
+         and regexp_instr(partition_1, '^[0-9]{2}$') > 0
+         and regexp_instr(partition_2, '^[0-9]{2}$') > 0
+        then to_char(to_date(partition_0 || partition_1 || partition_2, 'YYYYMMDD'), 'YYYYMMDD')
+             = partition_0 || partition_1 || partition_2
+        else false
+    end,
     false
 )
 union all
