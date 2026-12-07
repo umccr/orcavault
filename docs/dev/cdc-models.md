@@ -18,6 +18,9 @@ A satellite like this picks each key's latest row from the window. This window
 holds every commit since the last run, meaning that a key's latest row in the
 window is also its latest row overall.
 
+When incremental, `cdc_bound` also skips date partitions before the window, so
+prefer it to `cdc_window` for a read of one table.
+
 ## Joining multiple CDC tables
 
 A changed row often needs a column from another table. For example, a sequencing
@@ -100,9 +103,10 @@ time. The bound is strict, so give a time before the first row to reread.
 
 ## Adding a source or a model
 
-1. Tag the source `cdc` in `models/cdc/_sources.yml` with `<<: *cdc_table`. A
-   partitioned table also needs `cdc_partition_expression` in its `meta`, like
-   `s3_object`.
+1. Tag the source `cdc` in `models/cdc/_sources.yml` with `<<: *cdc_table`. Its reads
+   then skip date partitions. A table Glue doesn't partition uses
+   `config: {tags: [cdc], meta: {cdc_partitioned: false}}` instead, or every run after
+   its first fails.
 2. Bound every read of the source with one of the macros above.
 3. Make the model skip rows it already has, by merging on a key or with a
    `not exists` on the row's hash. Every run re-reads the last few minutes, and

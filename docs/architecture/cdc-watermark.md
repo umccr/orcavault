@@ -140,7 +140,7 @@ The models never read `ops.cdc_watermark` directly. They use these macros from
 | -------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | `cdc_upper_bound(source, table)` | commit time `<= pending`                                                             | A model needs every row up to `pending`, such as a lookup or a current state. |
 | `cdc_window(source, table)`      | `position <` commit time `<= pending`                                                | A model needs only the rows that changed in this run.                         |
-| `cdc_bound(source, table)`       | `cdc_window` when incremental, otherwise `cdc_upper_bound`                           | A model reads one CDC table directly.                                         |
+| `cdc_bound(source, table)`       | `cdc_window` plus partition skipping when incremental, else `cdc_upper_bound`        | A model reads one CDC table directly.                                         |
 | `load_bound()`                   | `load_datetime >` this model's `max(load_datetime)` when incremental, otherwise true | A model reads another warehouse model.                                        |
 
 Each `cdc_` macro takes an optional argument, the commit time expression, which
@@ -154,6 +154,18 @@ The reason these macros exist is because they standardise the behaviour across
 the models and also allow testing to happen. Without them, unit tests wouldn't
 be able to test `ops.cdc_watermark`. How the macros are composed within a model
 is left up to the model.
+
+### Skipping date partitions
+
+The CDC files themselves are placed under `YYYY/MM/DD` directories by commit date.
+These get used by watermark macros to only read the folders from the day before `position`,
+unless the source sets `cdc_partitioned: false` in `models/cdc/_sources.yml`. This effectively prunes the
+amount of data that gets read. Other reads that depend on searching through all data
+in a table, such as current state, don't use partitioning.
+
+This assumes a row does not arrive more than a day before its commit date. See the
+audit in [cdc-watermark-ops.md](../dev/cdc-watermark-ops.md#checking-the-date-partitions)
+and decision [0006](../decisions/0006-cdc-partition-pruning.md).
 
 ## How-to
 
