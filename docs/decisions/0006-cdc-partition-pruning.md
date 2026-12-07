@@ -26,5 +26,5 @@ of one table's window can skip old partitions. Joins and current-state models ne
 - Window reads open a day or two of files, not all of them: 17 instead of 1392 for `s3_object`.
 - Joins, lookups and current-state models still scan every partition.
 - Moving DMS files by hand, including after a reload, needs the audit run afterwards.
-- A table Glue doesn't partition must set `cdc_partitioned: false`, or the run fails at the
-  start.
+- A table Glue doesn't partition must set `cdc_partitioned: false`. Otherwise its first run
+  reads it in full, and the next run fails at the start.

@@ -17,8 +17,8 @@ read in full, as before.
 - **THEN** every read of it scans all of its files, and the run still succeeds
 
 #### Scenario: Unpartitioned table not declared
-- **WHEN** a shared run reads a `cdc`-tagged table whose S3 data is not partitioned, and the table is not declared unpartitioned
-- **THEN** the run fails at the start, rather than reading the table in full
+- **WHEN** a `cdc`-tagged table whose S3 data is not partitioned is not declared unpartitioned
+- **THEN** the first shared run reads it in full, while its `position` is null, and the next shared run fails at the start
 
 ### Requirement: The pending lookup skips partitions before the position
 For a partitioned table that has a `position`, the run-start lookup of `pending` SHALL read only
@@ -74,7 +74,7 @@ The data tests SHALL fail when a partitioned CDC source has a partition whose va
 `YYYY/MM/DD` date.
 
 #### Scenario: Malformed partition
-- **WHEN** table A has a partition `2026/10/5` or `misc/00/00`
+- **WHEN** table A has a partition `2026/10/5`, `misc/00/00`, or one with a null part
 - **THEN** the partition test fails and names A and the partition
 
 #### Scenario: Valid partitions

@@ -65,8 +65,9 @@ partition sets `config: {tags: [cdc], meta: {cdc_partitioned: false}}` and is re
   graph to read a flag from, get the default without a separate branch.
 - The names come from DMS and Glue. If the infrastructure renamed them, every read would fail
   on the missing column. A reordered date would fail `assert_cdc_partitions_valid`.
-- An unpartitioned table that isn't declared fails the run at the start, rather than being
-  read in full. Declaring it needs the same knowledge as any other way of marking it.
+- An unpartitioned table that isn't declared is read in full by its first run, while its
+  `position` is null, and then fails the next run at the start. Declaring it needs the same
+  knowledge as any other way of marking it.
 - Rejected: a column list on the anchor (`cdc_partition_columns`). It always held the same
   three names, and made the macro and the tests index into it.
 - Rejected: an opt-in flag on the anchor. A forgotten flag would silently read every
@@ -130,7 +131,8 @@ date, which the audit checks (Decision 6).
 
 `assert_s3object_partitions_concatenate` becomes `assert_cdc_partitions_valid`. It loops over
 the `cdc` sources not declared unpartitioned and checks each table's distinct partitions against
-`^[0-9]{4}$`, `^[0-9]{2}$`, `^[0-9]{2}$`. It returns the source id and the bad partition. Its
+`^[0-9]{4}$`, `^[0-9]{2}$`, `^[0-9]{2}$`, counting a null part as malformed. It returns the
+source id and the bad partition. Its
 cost is the same as today's test, added once for each of the smaller tables.
 
 ### 6. Filing audit, on demand

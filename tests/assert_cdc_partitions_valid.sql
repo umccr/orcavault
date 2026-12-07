@@ -21,10 +21,11 @@ select distinct
     partition_1 as partition_month,
     partition_2 as partition_day
 from {{ cdc_source.relation }}
-where not (
+where not coalesce(
     regexp_instr(partition_0, '^[0-9]{4}$') > 0 and
     regexp_instr(partition_1, '^[0-9]{2}$') > 0 and
-    regexp_instr(partition_2, '^[0-9]{2}$') > 0
+    regexp_instr(partition_2, '^[0-9]{2}$') > 0,
+    false
 )
 union all
 {%- endfor %}

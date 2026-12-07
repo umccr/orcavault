@@ -105,7 +105,8 @@ time. The bound is strict, so give a time before the first row to reread.
 
 1. Tag the source `cdc` in `models/cdc/_sources.yml` with `<<: *cdc_table`. Its reads
    then skip date partitions. A table Glue doesn't partition uses
-   `config: {tags: [cdc], meta: {cdc_partitioned: false}}` instead, or the run fails.
+   `config: {tags: [cdc], meta: {cdc_partitioned: false}}` instead, or every run after
+   its first fails.
 2. Bound every read of the source with one of the macros above.
 3. Make the model skip rows it already has, by merging on a key or with a
    `not exists` on the row's hash. Every run re-reads the last few minutes, and
