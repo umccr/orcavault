@@ -131,9 +131,11 @@ date, which the audit checks (Decision 6).
 
 `assert_s3object_partitions_concatenate` becomes `assert_cdc_partitions_valid`. It loops over
 the `cdc` sources not declared unpartitioned and checks each table's distinct partitions against
-`^[0-9]{4}$`, `^[0-9]{2}$`, `^[0-9]{2}$`, counting a null part as malformed. It returns the
-source id and the bad partition. Its
-cost is the same as today's test, added once for each of the smaller tables.
+`^[0-9]{4}$`, `^[0-9]{2}$`, `^[0-9]{2}$`, then that they form a real date, by a round trip through
+`to_date`. A null part counts as malformed. An impossible date such as `2026/00/00` sorts before
+every real date of its year, so rows filed there would be skipped. It returns the source id and
+the bad partition. Its cost is the same as today's test, added once for each of the smaller
+tables.
 
 ### 6. Filing audit, on demand
 

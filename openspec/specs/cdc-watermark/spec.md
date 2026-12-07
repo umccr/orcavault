@@ -247,7 +247,7 @@ The data tests SHALL fail when a partitioned CDC source has a partition whose va
 `YYYY/MM/DD` date.
 
 #### Scenario: Malformed partition
-- **WHEN** table A has a partition `2026/10/5`, `misc/00/00`, or one with a null part
+- **WHEN** table A has a partition `2026/10/5`, `misc/00/00`, `2026/02/30`, or one with a null part
 - **THEN** the partition test fails and names A and the partition
 
 #### Scenario: Valid partitions
