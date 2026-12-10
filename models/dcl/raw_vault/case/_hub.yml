@@ -1,0 +1,51 @@
+version: 2
+
+models:
+
+  - name: hub_case
+    config:
+      contract: { enforced: true }
+    constraints:
+      - type: primary_key
+        columns: [ case_hk ]
+        warn_unenforced: false
+    columns:
+      - name: case_hk
+        data_type: char(64)
+        data_tests:
+          - unique
+          - not_null
+      - name: case_id
+        data_type: varchar(255)
+        data_tests:
+          - not_null
+      - name: load_datetime
+        data_type: timestamptz
+      - name: record_source
+        data_type: varchar(100)
+      - name: last_seen_datetime
+        data_type: timestamptz
+
+  - name: hub_orcabus_entity
+    config:
+      contract: { enforced: true }
+    constraints:
+      - type: primary_key
+        columns: [ entity_hk ]
+        warn_unenforced: false
+    columns:
+      - name: entity_hk
+        data_type: char(64)
+        data_tests:
+          - unique
+          - not_null
+      - name: entity_id
+        data_type: char(26)
+        data_tests:
+          - not_null
+      - name: load_datetime
+        data_type: timestamptz
+      - name: record_source
+        data_type: varchar(100)
+      - name: last_seen_datetime
+        data_type: timestamptz

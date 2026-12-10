@@ -79,6 +79,25 @@ sources:
       - name: app_subjectindividuallink
         <<: *cdc_table
 
+  - name: orcabus_case_manager
+    database: awsdatacatalog
+    schema: orcabus_case_manager
+    tables:
+      - name: app_case
+        <<: *cdc_table
+      - name: app_caseexternalentitylink
+        <<: *cdc_table
+      - name: app_externalentity
+        <<: *cdc_table
+      - name: app_historicalcase
+        <<: *cdc_table
+      - name: app_historicalcaseexternalentitylink
+        <<: *cdc_table
+      - name: app_pendingexternalentity
+        <<: *cdc_table
+      - name: app_state
+        <<: *cdc_table
+
   - name: orcabus_filemanager
     database: awsdatacatalog
     schema: orcabus_filemanager

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: sat_case_orcabus_entity_cm
+    config:
+      contract: { enforced: true }
+    constraints:
+      - type: primary_key
+        columns: [case_orcabus_entity_hk, load_datetime, hash_diff]
+        warn_unenforced: false
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - case_orcabus_entity_hk
+              - load_datetime
+              - hash_diff
+    columns:
+      - name: case_orcabus_entity_hk
+        data_type: char(64)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('link_case_orcabus_entity')
+                field: case_orcabus_entity_hk
+      - name: load_datetime
+        data_type: timestamptz
+        data_tests:
+          - not_null
+      - name: record_source
+        data_type: varchar(100)
+      - name: hash_diff
+        data_type: char(64)
+        data_tests:
+          - not_null
+      - name: id
+        data_type: bigint
+      - name: source_timestamp
+        data_type: timestamptz
+      - name: op
+        data_type: char(1)
+      - name: _dms_cdc_timestamp
+        data_type: timestamptz

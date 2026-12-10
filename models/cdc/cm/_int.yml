@@ -1,0 +1,11 @@
+version: 2
+
+models:
+
+  - name: int_cdc_cm_case
+  - name: int_cdc_cm_caseexternalentitylink
+  - name: int_cdc_cm_externalentity
+  - name: int_cdc_cm_historicalcase
+  - name: int_cdc_cm_historicalcaseexternalentitylink
+  - name: int_cdc_cm_pendingexternalentity
+  - name: int_cdc_cm_state

@@ -1,0 +1,45 @@
+version: 2
+
+models:
+
+  - name: link_case_orcabus_entity
+    config:
+      contract: { enforced: true }
+    constraints:
+      - type: primary_key
+        columns: [ case_orcabus_entity_hk ]
+        warn_unenforced: false
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - case_hk
+              - entity_hk
+    columns:
+      - name: case_orcabus_entity_hk
+        data_type: char(64)
+        data_tests:
+          - not_null
+          - unique
+      - name: case_hk
+        data_type: char(64)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_case')
+                field: case_hk
+      - name: entity_hk
+        data_type: char(64)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hub_orcabus_entity')
+                field: entity_hk
+      - name: load_datetime
+        data_type: timestamptz
+        data_tests:
+          - not_null
+      - name: record_source
+        data_type: varchar(100)
